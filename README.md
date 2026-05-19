@@ -1,0 +1,6 @@
+# XIVAuth OmniAuth Strategy
+
+...
+
+## Installation
+
