@@ -26,7 +26,7 @@ module OmniAuth
           {
             name: user_data['display_name'],
             email: user_data['email_verified'] ? user_data['email'] : nil,
-            picture: user_data['avatar_url'],
+            image: user_data['avatar_url'],
           }
         elsif primary_character
           {
