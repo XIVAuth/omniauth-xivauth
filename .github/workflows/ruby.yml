@@ -12,10 +12,11 @@ jobs:
     permissions:
       contents: read
       checks: write
+      code-quality: write
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v7
       - name: Set up Ruby
         uses: ruby/setup-ruby@v1
         with:
@@ -44,6 +45,14 @@ jobs:
           files: ./tmp/testresults/coverage/coverage.xml
           report_type: coverage
 
+      - name: Upload coverage to GitHub
+        if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+        uses: actions/upload-code-coverage@v1
+        with:
+          file: ./tmp/testresults/coverage/coverage.xml
+          language: Ruby
+          label: canonical
+
   compat_test:
     name: "Compatibility test: ${{ matrix.ruby }} on ${{ matrix.os }}"
     permissions:
@@ -57,7 +66,7 @@ jobs:
         os: [ubuntu-latest]
         ruby: [3.3, 3.4, 4.0]
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v7
       - name: Set up Ruby
         uses: ruby/setup-ruby@v1
         with:
