@@ -3,6 +3,7 @@
   "display_name": "EmailUserTest",
   "email": "someuser@invalid.test",
   "email_verified": true,
+  "avatar_url": "https://cdn.xivauth.test/dummydata/email-user-avatar.png",
   "mfa_enabled": true,
   "verified_characters": true,
   "created_at": "2026-04-09T11:32:16.289Z",

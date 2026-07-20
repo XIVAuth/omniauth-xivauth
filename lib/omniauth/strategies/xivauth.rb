@@ -3,30 +3,25 @@ require 'omniauth-oauth2'
 module OmniAuth
   module Strategies
     class Xivauth < OmniAuth::Strategies::OAuth2
-      DEFAULT_SCOPE = "user".freeze
-      LODESTONE_CHARACTER_URL = "https://na.finalfantasyxiv.com/lodestone/character/%s/".freeze
+      DEFAULT_SCOPE = 'user'.freeze
+      LODESTONE_CHARACTER_URL = 'https://na.finalfantasyxiv.com/lodestone/character/%s/'.freeze
 
-      option :name, "xivauth"
+      option :name, 'xivauth'
 
       option :client_options, {
-        site: "https://xivauth.net/api/v1",
-        authorize_url: "/oauth/authorize",
-        token_url: "/oauth/token"
+        site: 'https://xivauth.net/api/v1',
+        authorize_url: '/oauth/authorize',
+        token_url: '/oauth/token'
       }
 
-      option :authorize_options, [ :scope ]
-
-      # When the user scope is granted, character information is relegated to
-      # optional. To reduce traffic, we don't fetch characters until they're
-      # needed, or the developer requests eager loading.
-      option :fetch_characters, false
+      option :authorize_options, [:scope]
 
       info do
         if user_data
           {
             name: user_data['display_name'],
             email: user_data['email_verified'] ? user_data['email'] : nil,
-            image: user_data['avatar_url'],
+            image: user_data['avatar_url']
           }
         elsif primary_character
           {
@@ -38,7 +33,7 @@ module OmniAuth
             },
 
             # Not officially part of OmniAuth spec, but important enough to justify its own field.
-            lodestone_id: primary_character['lodestone_id'],
+            lodestone_id: primary_character['lodestone_id']
           }
         else
           {}
@@ -57,7 +52,7 @@ module OmniAuth
         {
           raw_info: user_data || primary_character,
           user: user_data,
-          characters: character_data,
+          characters: character_data
         }
       end
 
@@ -67,7 +62,7 @@ module OmniAuth
         return @granted_scopes if defined?(@granted_scopes)
 
         scope = access_token.params && access_token.params['scope']
-        @granted_scopes = scope.to_s.split(' ')
+        @granted_scopes = scope.to_s.split
       end
 
       def user_scope_granted?
@@ -87,15 +82,11 @@ module OmniAuth
         @user_data = user_scope_granted? ? access_token.get('user').parsed : nil
       end
 
-      # Fetched when the `character` scope was granted, EXCEPT when `user`
-      # is also granted, in which case it's only fetched if `fetch_characters`
-      # is enabled (avoids an unwanted API call on every login). Always
-      # fetched in the character-only flow since it's required for uid/info.
+      # Fetched whenever the `character` scope was granted.
       def character_data
         return @character_data if defined?(@character_data)
 
-        should_fetch = character_scope_granted? && (!user_scope_granted? || options.fetch_characters)
-        @character_data = access_token.get('characters').parsed if should_fetch
+        @character_data = access_token.get('characters').parsed if character_scope_granted?
       end
 
       # The single character returned when `character` scope is granted

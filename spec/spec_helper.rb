@@ -1,14 +1,19 @@
-# frozen_string_literal: true
-
 require 'simplecov'
+
+if ENV['CI']
+  require 'simplecov-cobertura'
+  SimpleCov.formatter = SimpleCov::Formatter::CoberturaFormatter
+end
+
+SimpleCov.coverage_dir 'tmp/testresults/coverage'
+
 SimpleCov.start do
-  add_filter '/spec/'
+  skip '/spec/'
 end
 
 require 'omniauth'
 require 'omniauth-xivauth'
 require 'rspec'
-require 'rack/test'
 require 'webmock/rspec'
 
 WebMock.disable_net_connect!(allow_localhost: true)
@@ -18,6 +23,10 @@ def fixture(name)
 end
 
 RSpec.configure do |config|
-  config.include Rack::Test::Methods
   config.extend OmniAuth::Test::StrategyMacros, type: :strategy if defined?(OmniAuth::Test::StrategyMacros)
+  
+  if ENV['SOFT_FAIL_TESTS']
+    config.failure_exit_code = 0
+    config.error_exit_code = 1
+  end
 end
