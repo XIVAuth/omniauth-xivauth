@@ -10,7 +10,7 @@ describe OmniAuth::Strategies::Xivauth do
   let(:character_single_data) { fixture('character_single.json') }
   let(:character_multiple_data) { fixture('character_multiple.json') }
 
-  let(:app) { ->(_env) { [200, {}, ['Hello.']] } }
+  let(:app) { ->(_env) { [ 200, {}, [ 'Hello.' ] ] } }
 
   subject do
     OmniAuth::Strategies::Xivauth.new(app, 'appid', 'secret', strategy_options)
@@ -114,7 +114,7 @@ describe OmniAuth::Strategies::Xivauth do
       end
     end
 
-    context 'when any character scope is granted' do
+    context 'when user & character scope granted' do
       let(:granted_scope) { 'user character' }
 
       before do
@@ -126,19 +126,33 @@ describe OmniAuth::Strategies::Xivauth do
       it 'exposes the raw character response in extra[:characters]' do
         expect(subject.extra[:characters]).to eq(character_multiple_data)
       end
+    end
 
-      context 'when user scope is not granted' do
-        let(:granted_scope) { 'character' }
+    context 'when only character scope granted' do
+      let(:granted_scope) { 'character' }
 
-        before do
-          allow(access_token).to receive(:get).with('characters').and_return(
-            instance_double('OAuth2::Response', parsed: character_single_data)
-          )
-        end
+      before do
+        allow(access_token).to receive(:get).with('characters').and_return(
+          instance_double('OAuth2::Response', parsed: character_single_data)
+        )
+      end
 
-        it 'exposes the raw character response in extra[:raw_info]' do
-          expect(subject.extra[:raw_info]).to eq(character_single_data.first)
-        end
+      it 'exposes the raw character response in extra[:raw_info]' do
+        expect(subject.extra[:raw_info]).to eq(character_single_data.first)
+      end
+    end
+
+    context 'when character:all scope is granted' do
+      let(:granted_scope) { 'character:all' }
+
+      before do
+        allow(access_token).to receive(:get).with('characters').and_return(
+          instance_double('OAuth2::Response', parsed: character_multiple_data)
+        )
+      end
+
+      it 'exposes the raw character response in extra[:characters]' do
+        expect(subject.extra[:characters]).to eq(character_multiple_data)
       end
     end
   end
@@ -149,6 +163,10 @@ describe OmniAuth::Strategies::Xivauth do
 
       it 'should still return character identity as info' do
         expect(subject.info[:name]).to eq('Mikoto Jinba')
+      end
+
+      it 'should not return email address' do
+        expect(subject.info[:email]).to be_nil
       end
     end
 
@@ -167,11 +185,29 @@ describe OmniAuth::Strategies::Xivauth do
       end
     end
 
-    context 'only character:all scope granted, but no user or character scope' do
+    context 'only character:all scope granted' do
       let(:granted_scope) { 'character:all' }
 
       it 'should return an empty info hash' do
         expect(subject.info).to eq({})
+      end
+    end
+
+    context 'both character and character:all scopes granted' do
+      let(:granted_scope) { 'character character:all' }
+
+      before do
+        allow(access_token).to receive(:get).with('characters').and_return(
+          instance_double('OAuth2::Response', parsed: character_multiple_data)
+        )
+      end
+
+      it 'should return an empty info hash' do
+        expect(subject.info).to eq({})
+      end
+
+      it 'should expose the raw character response in extra[:characters]' do
+        expect(subject.extra[:characters]).to eq(character_multiple_data)
       end
     end
   end

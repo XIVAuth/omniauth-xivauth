@@ -14,7 +14,7 @@ module OmniAuth
         token_url: '/oauth/token'
       }
 
-      option :authorize_options, [:scope]
+      option :authorize_options, [ :scope ]
 
       info do
         if user_data
@@ -23,7 +23,7 @@ module OmniAuth
             email: user_data['email_verified'] ? user_data['email'] : nil,
             image: user_data['avatar_url']
           }
-        elsif primary_character
+        elsif character_only_login? && primary_character
           {
             name: primary_character['name'],
             image: primary_character['portrait_url'],
@@ -43,7 +43,7 @@ module OmniAuth
       uid do
         if user_data
           user_data['id']
-        elsif primary_character
+        elsif character_only_login? && primary_character
           primary_character['persistent_key']
         end
       end
@@ -65,12 +65,19 @@ module OmniAuth
         @granted_scopes = scope.to_s.split
       end
 
+      def character_only_login?
+        # character and character:all are blocked by xivauth's server side, but we should still test for it.
+        granted_scopes.include?('character') && !user_scope_granted? &&
+          !(granted_scopes.include?('character:all') || granted_scopes.include?('character:manage'))
+      end
+
       def user_scope_granted?
         granted_scopes.include?('user') || granted_scopes.include?('user:manage')
       end
 
       def character_scope_granted?
-        granted_scopes.include?('character')
+        granted_scopes.include?('character') || granted_scopes.include?('character:all') ||
+          granted_scopes.include?('character:manage')
       end
 
       # Only fetched when the `user` scope was granted. The `user:email`
