@@ -1,5 +1,7 @@
 # XIVAuth OmniAuth Strategy
 
+[![Gem Version](https://badge.fury.io/rb/omniauth-xivauth.svg)](https://badge.fury.io/rb/omniauth-xivauth)
+
 Plug [XIVAuth](https://xivauth.net) into your Omniauth protected application
 simply and efficiently. This strategy supports both user-based and 
 character-based flows.
