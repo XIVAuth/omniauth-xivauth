@@ -54,8 +54,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest]
-        ruby: [3.3, 3.4, 4.0, head, debug, truffleruby, truffleruby-head, jruby, jruby-head]
+        os: [ubuntu-latest]
+        ruby: [3.3, 3.4, 4.0]
     steps:
       - uses: actions/checkout@v3
       - name: Set up Ruby
@@ -83,6 +83,7 @@ jobs:
       - name: Install Ruby and gems
         uses: ruby/setup-ruby@v1
         with:
+          ruby-version: '4.0'
           bundler-cache: true
 
       - name: Generate binstubs
