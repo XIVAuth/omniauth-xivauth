@@ -34,7 +34,7 @@ jobs:
       id-token: write # to mint the OIDC token for RubyGems Trusted Publishing
 
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v7
 
       - name: Set up Ruby
         uses: ruby/setup-ruby@v1
