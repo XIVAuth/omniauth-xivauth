@@ -7,12 +7,17 @@ Gem::Specification.new do |spec|
   spec.authors       = ['Kaz Wolfe', 'XIVAuth Development Team']
   spec.email         = %w[hi@wolf.dev support@xivauth.net]
 
-  spec.summary       = 'XIVAuth strategies for OmniAuth'
-  spec.description   = spec.summary
+  spec.summary       = 'XIVAuth strategy for OmniAuth'
+  spec.description   = 'An OmniAuth strategy to authenticate users against XIVAuth, a third-party authentication ' \
+                       'service for Final Fantasy XIV.'
   spec.homepage      = 'https://github.com/xivauth/omniauth-xivauth'
   spec.license       = 'MIT'
-  spec.metadata      = { 'source_code_uri' => 'https://github.com/xivauth/omniauth-xivauth.git',
-                         'rubygems_mfa_required' => 'true' }
+  spec.metadata      = {
+    'source_code_uri' => 'https://github.com/xivauth/omniauth-xivauth.git',
+    'changelog_uri' => 'https://github.com/xivauth/omniauth-xivauth/blob/main/CHANGELOG.md',
+    'github_repo' => 'ssh://github.com/xivauth/omniauth-xivauth',
+    'rubygems_mfa_required' => 'true',
+  }
   spec.required_ruby_version = '>= 3.3'
 
   spec.files         = `git ls-files -z`.split("\x0").reject { |f| f.match(%r{^(spec)/}) }
