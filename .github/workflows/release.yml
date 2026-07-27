@@ -43,7 +43,7 @@ jobs:
           bundler-cache: true
           ruby-version: 3.3
       - name: Attest gem provenance
-        uses: actions/attest-build-provenance@v2
+        uses: actions/attest-build-provenance@v4
         with:
           subject-path: pkg/*.gem
       - name: Release gem to RubyGems
